@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>on time! | Planificador academico</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="on time inicio">
+        <span class="logo-clock" aria-hidden="true">
+          <span class="clock-hand hour"></span>
+          <span class="clock-hand minute"></span>
+        </span>
+        <span>on time!</span>
+      </a>
+      <div class="top-actions">
+        <button class="soft-button" id="notifyBtn" type="button">Activar avisos</button>
+        <span class="notify-status" id="notifyStatus">Avisos del sistema sin activar</span>
+        <button class="quiet-button" id="resetBtn" type="button">Reiniciar</button>
+      </div>
+    </header>
+
+    <main class="app">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Organizacion universitaria amable</p>
+          <h1>Planifica estudio, rutina y descanso sin llenar toda la pantalla.</h1>
+          <p>
+            Primero configura tus actividades constantes. Luego agrega pruebas, entregas o materiales nuevos para que
+            on time! estime sesiones de resumen, estudio profundo y repaso.
+          </p>
+        </div>
+        <div class="hero-actions" aria-label="Acciones principales">
+          <button class="primary-button" id="openRoutine" type="button">Configurar rutina</button>
+          <button class="soft-button" id="openMaterial" type="button">Agregar material</button>
+          <button class="soft-button" id="openEvent" type="button">Agregar actividad puntual</button>
+        </div>
+      </section>
+
+      <section class="summary-grid" aria-label="Resumen">
+        <article>
+          <span id="materialCount">0</span>
+          <p>materiales activos</p>
+        </article>
+        <article>
+          <span id="studyHours">0 h</span>
+          <p>estudio estimado</p>
+        </article>
+        <article>
+          <span id="routineCount">0</span>
+          <p>rutinas semanales</p>
+        </article>
+        <article>
+          <span id="riskLevel">Listo</span>
+          <p>carga de la semana</p>
+        </article>
+      </section>
+
+      <section class="main-grid">
+        <section class="calendar-panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Horario</p>
+              <h2 id="calendarTitle">Semana actual</h2>
+            </div>
+            <div class="calendar-actions">
+              <div class="view-switch" role="tablist" aria-label="Cambiar calendario">
+                <button class="view-tab active" id="weekViewBtn" type="button">Semana</button>
+                <button class="view-tab" id="monthViewBtn" type="button">Mes</button>
+              </div>
+              <div class="month-tools hidden" id="monthTools" aria-label="Controles del mes">
+                <button class="icon-nav" id="prevMonthBtn" type="button" aria-label="Mes anterior">&lt;</button>
+                <button class="soft-button" id="openMonthEvent" type="button">Agregar actividad del mes</button>
+                <button class="icon-nav" id="nextMonthBtn" type="button" aria-label="Mes siguiente">&gt;</button>
+              </div>
+            </div>
+          </div>
+          <div class="calendar-week" id="weekCalendar" aria-label="Calendario semanal"></div>
+          <div class="calendar-month hidden" id="monthCalendar" aria-label="Calendario mensual"></div>
+        </section>
+
+        <aside class="side-stack">
+          <section class="mini-panel">
+            <div class="panel-head compact">
+              <div>
+                <p class="eyebrow">Avisos amables</p>
+                <h2>Proximos pasos</h2>
+              </div>
+            </div>
+            <div class="reminder-list" id="reminderList"></div>
+          </section>
+
+          <section class="mini-panel">
+            <details open>
+              <summary>Materiales y pruebas</summary>
+              <div id="materialsList" class="item-list"></div>
+            </details>
+            <details>
+              <summary>Rutina semanal</summary>
+              <div id="routineList" class="item-list"></div>
+            </details>
+            <details>
+              <summary>Actividades puntuales</summary>
+              <div id="eventList" class="item-list"></div>
+            </details>
+          </section>
+        </aside>
+      </section>
+    </main>
+
+    <dialog class="modal" id="routineDialog">
+      <form id="routineForm" method="dialog">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">Primer paso</p>
+            <h2>Configurar rutina semanal</h2>
+          </div>
+          <button class="icon-close" type="button" data-close="routineDialog" aria-label="Cerrar">x</button>
+        </div>
+        <p class="helper">Usa esto para clases, trabajo, deporte o compromisos que se repiten cada semana.</p>
+        <label>
+          Nombre
+          <input id="routineName" required placeholder="Ej: Clase de fisiologia" />
+        </label>
+        <div class="form-grid">
+          <label>
+            Dia
+            <select id="routineDay">
+              <option value="0">Lunes</option>
+              <option value="1">Martes</option>
+              <option value="2">Miercoles</option>
+              <option value="3">Jueves</option>
+              <option value="4">Viernes</option>
+              <option value="5">Sabado</option>
+              <option value="6">Domingo</option>
+            </select>
+          </label>
+          <label>
+            Tipo
+            <select id="routineType">
+              <option value="class">Clase</option>
+              <option value="work">Trabajo</option>
+              <option value="wellness">Ocio o salud</option>
+              <option value="personal">Personal</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-grid">
+          <label>
+            Inicio
+            <input id="routineStart" type="time" value="09:00" required />
+          </label>
+          <label>
+            Fin
+            <input id="routineEnd" type="time" value="10:30" required />
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button class="quiet-button" type="button" data-close="routineDialog">Cancelar</button>
+          <button class="primary-button" type="submit">Guardar rutina</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="materialDialog">
+      <form id="materialForm" method="dialog">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">Carga academica</p>
+            <h2>Agregar material o prueba</h2>
+          </div>
+          <button class="icon-close" type="button" data-close="materialDialog" aria-label="Cerrar">x</button>
+        </div>
+        <label>
+          Materia
+          <input id="courseName" required placeholder="Ej: Anatomia, Calculo, Historia" />
+        </label>
+        <label>
+          Archivo o texto del material
+          <input id="materialFile" type="file" accept=".txt,.md,.csv,.rtf,.pdf,.doc,.docx" />
+        </label>
+        <label>
+          Describe o pega el material
+          <textarea id="materialText" rows="4" placeholder="Ej: capitulo 4, 32 paginas, guia de ejercicios..."></textarea>
+        </label>
+        <div class="form-grid">
+          <label>
+            Minutos por pagina o 500 palabras
+            <input id="studyPace" type="number" min="5" max="90" value="20" />
+          </label>
+          <label>
+            Dificultad
+            <select id="difficulty">
+              <option value="easy">Facil</option>
+              <option value="medium" selected>Medio</option>
+              <option value="hard">Dificil</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-grid">
+          <label>
+            Fecha de prueba o entrega
+            <input id="deadline" type="date" required />
+          </label>
+          <label>
+            Prioridad
+            <select id="priority">
+              <option value="normal" selected>Normal</option>
+              <option value="high">Alta</option>
+              <option value="urgent">Urgente</option>
+            </select>
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button class="quiet-button" type="button" data-close="materialDialog">Cancelar</button>
+          <button class="primary-button" type="submit">Guardar material</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="eventDialog">
+      <form id="eventForm" method="dialog">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">Solo esta vez</p>
+            <h2>Agregar actividad puntual</h2>
+          </div>
+          <button class="icon-close" type="button" data-close="eventDialog" aria-label="Cerrar">x</button>
+        </div>
+        <label>
+          Actividad
+          <input id="eventName" required placeholder="Ej: consulta medica, reunion, tramite" />
+        </label>
+        <div class="form-grid">
+          <label>
+            Fecha
+            <input id="eventDate" type="date" required />
+          </label>
+          <label>
+            Tipo
+            <select id="eventType">
+              <option value="personal">Personal</option>
+              <option value="class">Academica</option>
+              <option value="work">Trabajo</option>
+              <option value="wellness">Ocio o salud</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-grid">
+          <label>
+            Inicio
+            <input id="eventStart" type="time" value="16:00" required />
+          </label>
+          <label>
+            Fin
+            <input id="eventEnd" type="time" value="17:00" required />
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button class="quiet-button" type="button" data-close="eventDialog">Cancelar</button>
+          <button class="primary-button" type="submit">Guardar actividad</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="settingsDialog">
+      <form id="settingsForm" method="dialog">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">Bienestar</p>
+            <h2>Ajustar limites diarios</h2>
+          </div>
+          <button class="icon-close" type="button" data-close="settingsDialog" aria-label="Cerrar">x</button>
+        </div>
+        <div class="form-grid">
+          <label>
+            Inicio del dia
+            <input id="dayStart" type="time" value="07:30" />
+          </label>
+          <label>
+            Cierre del dia
+            <input id="dayEnd" type="time" value="22:30" />
+          </label>
+        </div>
+        <div class="form-grid">
+          <label>
+            Sesion maxima
+            <input id="maxSession" type="number" min="25" max="180" value="90" />
+          </label>
+          <label>
+            Pausa entre sesiones
+            <input id="breakLength" type="number" min="5" max="45" value="15" />
+          </label>
+        </div>
+        <label>
+          Minutos desde casa hasta la universidad
+          <input id="universityCommute" type="number" min="0" max="240" value="35" />
+        </label>
+        <p class="helper">Este traslado se agrega solo los dias con clases: antes de la primera clase y despues de la ultima.</p>
+        <label class="check-row">
+          <input id="gentleMode" type="checkbox" checked />
+          Mantener recordatorios calmados
+        </label>
+        <div class="modal-actions">
+          <button class="quiet-button" type="button" data-close="settingsDialog">Cancelar</button>
+          <button class="primary-button" type="submit">Actualizar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <button class="settings-fab" id="openSettings" type="button">Ajustes</button>
+    <div class="toast-shelf" id="toastShelf" aria-live="polite" aria-atomic="true"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
